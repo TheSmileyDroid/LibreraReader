@@ -495,7 +495,7 @@ public class AppState {
      * {@link org.ebookdroid.BookType#getCodecContextByPath(String)} each time a document is
      * opened, so the covers and the books follow the setting from the next open on.
      */
-    public int pdfEngine = PDF_ENGINE_PDFIUM;
+    public int pdfEngine = PDF_ENGINE_MUPDF;
     /**
      * The engine a reflowable book is laid out, rendered and read with: {@link #EPUB_ENGINE_MUPDF}
      * (the default) or {@link #EPUB_ENGINE_FOLIATE}, which paginates it in a WebView with

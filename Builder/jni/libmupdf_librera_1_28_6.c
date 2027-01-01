@@ -2432,12 +2432,14 @@ Java_org_ebookdroid_droids_mupdf_codec_MuPdfPage_addMarkupAnnotationInternal(JNI
 }
 
 static void
-fz_print_stext_image_as_html_my(fz_context* ctx, fz_output* out, fz_stext_block* block)
+fz_print_stext_image_as_html_my(fz_context* ctx, fz_output* out, fz_stext_block* block, int with_data)
 {
 
     fz_write_printf(ctx, out, "<image-begin>");
 
-    fz_write_image_as_data_uri(ctx, out, block->u.i.image);
+    if (with_data) {
+        fz_write_image_as_data_uri(ctx, out, block->u.i.image);
+    }
 
     fz_write_string(ctx, out, "<image-end>");
     fz_write_printf(ctx, out, "<br/>");
@@ -2563,7 +2565,7 @@ fz_print_stext_block_as_html_my(fz_context* ctx, fz_output* out, fz_stext_block*
 }
 
 void
-fz_print_stext_page_as_html_my(fz_context* ctx, fz_output* out, fz_stext_page* page, int id)
+fz_print_stext_page_as_html_my(fz_context* ctx, fz_output* out, fz_stext_page* page, int id, int with_data)
 {
     fz_stext_block* block;
     fz_stext_line* line;
@@ -2582,7 +2584,7 @@ fz_print_stext_page_as_html_my(fz_context* ctx, fz_output* out, fz_stext_page* p
         written.chars = fz_malloc_array(ctx, written.cap > 0 ? written.cap : 1, fz_stext_char*);
         for (block = page->first_block; block; block = block->next) {
             if (block->type == FZ_STEXT_BLOCK_IMAGE)
-                fz_print_stext_image_as_html_my(ctx, out, block);
+                fz_print_stext_image_as_html_my(ctx, out, block, with_data);
             else if (block->type == FZ_STEXT_BLOCK_TEXT)
                 fz_print_stext_block_as_html_my(ctx, out, block, &written);
         }
@@ -2646,7 +2648,11 @@ JNIEXPORT jbyteArray
 
         fz_stext_options opts = { 0 };
 
+        int with_data = 0;
         if (jopts == 4) {
+            opts.flags = FZ_STEXT_PRESERVE_IMAGES;
+            with_data = 1;
+        } else if (jopts == 5) {
             opts.flags = FZ_STEXT_PRESERVE_IMAGES;
         }
 
@@ -2667,7 +2673,7 @@ JNIEXPORT jbyteArray
         buf = fz_new_buffer(ctx, 256);
         out = fz_new_output_with_buffer(ctx, buf);
 
-        fz_print_stext_page_as_html_my(ctx, out, text, page->number);
+        fz_print_stext_page_as_html_my(ctx, out, text, page->number, with_data);
         fz_close_output(ctx, out);
 
         // fz_drop_output(ctx, out);

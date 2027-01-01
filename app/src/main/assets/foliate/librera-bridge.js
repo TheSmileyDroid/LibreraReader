@@ -355,7 +355,7 @@ const drawnSpace = (node, range) => {
  * The text nodes worth looking at: those the visible range covers, else the whole section. With
  * `breaks`, the <br> elements among them too, in document order.
  */
-const textNodes = (doc, breaks = false) => {
+const textNodes = (doc, breaks = false, images = false) => {
     const root = visible && visible.commonAncestorContainer
         && doc.contains(visible.commonAncestorContainer)
         ? (visible.commonAncestorContainer.nodeType === Node.TEXT_NODE
@@ -369,7 +369,9 @@ const textNodes = (doc, breaks = false) => {
         acceptNode(node) {
             if (node.nodeType === Node.ELEMENT_NODE) {
                 // Skip, not reject: the text inside the element is still wanted
-                return upper(node) === 'BR' ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP
+                if (upper(node) === 'BR') return NodeFilter.FILTER_ACCEPT
+                if (images && (upper(node) === 'IMG' || upper(node) === 'IMAGE')) return NodeFilter.FILTER_ACCEPT
+                return NodeFilter.FILTER_SKIP
             }
             if (!node.nodeValue) return NodeFilter.FILTER_REJECT
             const name = upper(node.parentNode)
@@ -599,8 +601,33 @@ const collectText = () => {
     const blocks = []
     const seen = new Map()
     const range = doc.createRange()
-    for (const node of textNodes(doc, true)) {
+    for (const node of textNodes(doc, true, true)) {
         if (node.nodeType === Node.ELEMENT_NODE) {
+            const name = upper(node)
+            if (name === 'IMG' || name === 'IMAGE') {
+                try {
+                    const rect = node.getBoundingClientRect()
+                    if (!normalize(rect, offset, size) || !onPage(rect, offset, size)) continue
+                    if (rectWidth(rect) < 8 || rectHeight(rect) < 8) continue
+                    const block = blockOf(node)
+                    let entry = seen.get(block)
+                    if (!entry) {
+                        entry = { text: '', size: 0 }
+                        seen.set(block, entry)
+                        blocks.push(entry)
+                        try {
+                            const style = doc.defaultView.getComputedStyle(block)
+                            entry.size = parseFloat(style.fontSize) || 0
+                        } catch (e) {
+                            entry.size = 0
+                        }
+                    }
+                    entry.text += ' Bip! Imagem. '
+                } catch (e) {
+                    // not on this page after all
+                }
+                continue
+            }
             // A <br> ends a line - a line of verse, say - with no space in the text either side:
             // "one<br/>two" would be read "onetwo". Only a paragraph already on this page gets it.
             const entry = seen.get(blockOf(node))

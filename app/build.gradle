@@ -116,7 +116,7 @@ android {
         abi {
             enable = true
             reset()
-            include "x86", "x86_64", "armeabi-v7a", "arm64-v8a"
+            include "arm64-v8a"
             universalApk = true
         }
     }
@@ -126,9 +126,9 @@ android {
         fdroid {
             minSdk = libs.versions.minSdk.get().toInteger()
             dimension = "version"
-            applicationId = "com.foobnix.pro.pdf.reader"
+            applicationId = "com.foobnix.pdf.reader.cue"
             manifestPlaceholders = [
-                    appName      : "Librera FD",
+                    appName      : "Librera Cue",
                     appIcon      : "@mipmap/icon_pdf_pro",
                     appRoundIcon : "@mipmap/icon_pdf_pro",
                     appWebClientId: "",
@@ -139,7 +139,7 @@ android {
                     admobRewardId  : "",
                     appSafeMode  : "true"
             ]
-            versionNameSuffix = '-fdroid'
+            versionNameSuffix = '-cue'
         }
         /**
          * fdroid and pro, built without MuPDF: a PDF is rendered by PDFium, a reflowable book is

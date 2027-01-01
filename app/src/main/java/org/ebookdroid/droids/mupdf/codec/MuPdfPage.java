@@ -360,7 +360,7 @@ public class MuPdfPage extends AbstractCodecPage {
             if (isRecycled()) {
                 return "";
             }
-            byte[] pageAsHtml = getPageAsHtml(docHandle, pageHandle, -1);
+            byte[] pageAsHtml = getPageAsHtml(docHandle, pageHandle, 5);
             String string = new String(pageAsHtml);
             LOG.d("getPageAsHtml", string);
             return string;

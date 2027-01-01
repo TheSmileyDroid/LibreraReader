@@ -63,6 +63,7 @@ public class TxtUtils {
     public static final String TTS_PAUSE = "ttsPAUSE";
     public static final String TTS_NEXT = "ttsNEXT";
     public static final String TTS_SKIP = "ttsSKIP";
+    public static final String TTS_IMAGE_CUE = "Bip! Imagem.";
     public static final String TTS_PAUSE_VIEW = "[-]\n";
     public static final String TTS_STOP = "ttsSTOP";
     public static final String NON_BREAKE_SPACE = "\u00A0";
@@ -568,6 +569,8 @@ public class TxtUtils {
                            .replace("&amp;", "&")
                            .replace("&quot;", "\"");
         pageHTML = pageHTML.replace("[image]", "[image]");
+        pageHTML = replaceAll(pageHTML, "<image-begin>[\\s\\S]*?<image-end>(<br/>)?",
+                " " + TTS_PAUSE + " " + TTS_IMAGE_CUE + " " + TTS_PAUSE + " ");
 
         LOG.d("pageHTML [2]", pageHTML);
 
